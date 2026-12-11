@@ -39,7 +39,7 @@ import {
   updateLastConfirmedPortfolioOverview,
   yearSeriesScope,
   yearCoverageLabel,
-} from "../live_trading.mjs?v=20261003-1";
+} from "../live_trading.mjs?v=20261211-1";
 // @app-block-end b003
 
 // @app-block-start b004
@@ -308,6 +308,8 @@ const PORTFOLIO_RETURN_REASON_LABELS = Object.freeze({
   HISTORY_EMPTY: "尚无完整日终历史",
   HISTORY_INVALID: "历史记录未通过校验",
   HISTORY_ACCUMULATING: "共同历史积累中",
+  WINDOW_BOUNDARY_MISSING: "缺少窗口起止日终净资产",
+  ACCOUNT_SET_CHANGED: "统计窗口内账户集合发生变化",
   MINIMUM_HISTORY_NOT_MET: "满 30 个自然日后显示年化",
   CALENDAR_UNAVAILABLE: "交易日历不可用",
   VALUATION_GAP: "日终净资产覆盖有缺口",
