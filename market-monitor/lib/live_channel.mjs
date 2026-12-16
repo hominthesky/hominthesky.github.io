@@ -366,7 +366,7 @@ async function submitTradingOverride({ sell_fill_id, action, target_buy_fill_id 
     throw new Error("当前会话未解锁或未配置覆写接口。");
   }
   const safeAction = String(action || "").toUpperCase();
-  if (!["SET_CORE", "SET_SWING", "CLEAR"].includes(safeAction)) {
+  if (!["SET_CORE", "SET_SWING", "SET_SHORT_OPEN", "CLEAR"].includes(safeAction)) {
     throw new TypeError("不支持的纠偏操作类型");
   }
   const cleanSellId = String(sell_fill_id || "").trim();

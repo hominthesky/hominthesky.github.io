@@ -4435,7 +4435,9 @@ footer {
 .tr5-trend-bar.pos { fill: var(--green); }
 .tr5-trend-bar.neg { fill: var(--red); }
 .tr5-trend-bar.provisional { fill: var(--amber); stroke: var(--text); stroke-dasharray: 3 2; stroke-width: 1; }
+.tr5-trend-bar.partial { opacity: 0.78; stroke: var(--amber); stroke-dasharray: 3 2; stroke-width: 1; }
 .tr5-trend-bar:focus { stroke: var(--cyan); stroke-width: 2; }
+.tr5-trend-axis-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .tr5-trend-gap { fill: var(--muted); cursor: pointer; }
 .tr5-ledger-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .tr5-ledger-head h3 { margin: 0; font-size: 15px; }

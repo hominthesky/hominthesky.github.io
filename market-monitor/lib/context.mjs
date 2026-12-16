@@ -39,7 +39,7 @@ import {
   updateLastConfirmedPortfolioOverview,
   yearSeriesScope,
   yearCoverageLabel,
-} from "../live_trading.mjs?v=20261211-1";
+} from "../live_trading.mjs?v=20261216-3";
 // @app-block-end b003
 
 // @app-block-start b004

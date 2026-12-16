@@ -471,7 +471,8 @@ function renderTradingV2AttributionSection({ model, toneFor }) {
   trendDetail.setAttribute("aria-live", "polite");
   const trendPoints = model.trend || [];
   const updateTrendDetail = (pt) => {
-    trendDetail.textContent = `${pt.date}${pt.provisional ? "（盘中未结算）" : ""} · 净收益 ${usd(pt.netIncomeUsd)} · 交易 ${usd(pt.tradingUsd)} · 股息利息 ${usd(pt.passiveUsd)} · 自由流入 ${usd(pt.freeInflowUsd)}`;
+    const statusNote = pt.provisional ? "（盘中未结算）" : pt.partial ? "（部分口径）" : "";
+    trendDetail.textContent = `${pt.date}${statusNote} · 净收益 ${usd(pt.netIncomeUsd)} · 交易 ${usd(pt.tradingUsd)} · 股息利息 ${usd(pt.passiveUsd)} · 自由流入 ${usd(pt.freeInflowUsd)}`;
   };
   const chartHeader = el("div", "tr5-trend-head");
   append(
@@ -486,13 +487,15 @@ function renderTradingV2AttributionSection({ model, toneFor }) {
   } else {
     const svgNs = "http://www.w3.org/2000/svg";
     const width = 680;
-    const height = 180;
+    const height = 196;
     const padX = 24;
-    const padY = 18;
-    const vals = trendPoints.flatMap((p) => [p.netIncomeUsd, p.freeInflowUsd]).filter(isFiniteMetric);
+    const padTop = 16;
+    const padBottom = 30;
+    const plotHeight = height - padTop - padBottom;
+    const vals = trendPoints.map((p) => p.netIncomeUsd).filter(isFiniteMetric);
     const maxAbs = Math.max(10, ...vals.map((v) => Math.abs(v)));
-    const midY = height / 2;
-    const scaleY = (height / 2 - padY) / maxAbs;
+    const midY = padTop + plotHeight / 2;
+    const scaleY = (plotHeight / 2) / maxAbs;
     const slotW = (width - padX * 2) / Math.max(trendPoints.length, 1);
     const svg = document.createElementNS(svgNs, "svg");
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -510,6 +513,7 @@ function renderTradingV2AttributionSection({ model, toneFor }) {
     const lastComplete = [...trendPoints].reverse().find((p) => p.netIncomeUsd !== null) || trendPoints.at(-1);
     if (lastComplete) updateTrendDetail(lastComplete);
 
+    const labelStep = trendPoints.length <= 16 ? 1 : Math.ceil(trendPoints.length / 7);
     trendPoints.forEach((pt, idx) => {
       const cx = padX + idx * slotW + slotW / 2;
       const barW = Math.max(6, Math.min(20, slotW * 0.62));
@@ -527,7 +531,7 @@ function renderTradingV2AttributionSection({ model, toneFor }) {
         rect.setAttribute("aria-label", `${pt.label} 净现金收益 ${usd(pt.netIncomeUsd)}`);
         rect.setAttribute(
           "class",
-          `tr5-trend-bar ${val >= 0 ? "pos" : "neg"} ${pt.provisional ? "provisional" : ""}`.trim(),
+          `tr5-trend-bar ${val >= 0 ? "pos" : "neg"} ${pt.provisional ? "provisional" : pt.partial ? "partial" : ""}`.trim(),
         );
         rect.addEventListener("mouseenter", () => updateTrendDetail(pt));
         rect.addEventListener("focus", () => updateTrendDetail(pt));
@@ -547,6 +551,19 @@ function renderTradingV2AttributionSection({ model, toneFor }) {
         gapMark.setAttribute("class", "tr5-trend-gap");
         gapMark.addEventListener("click", () => updateTrendDetail(pt));
         svg.appendChild(gapMark);
+      }
+      if (
+        idx === 0 ||
+        idx === trendPoints.length - 1 ||
+        (idx % labelStep === 0 && trendPoints.length - 1 - idx >= Math.ceil(labelStep / 2))
+      ) {
+        const tick = document.createElementNS(svgNs, "text");
+        tick.setAttribute("x", cx.toFixed(1));
+        tick.setAttribute("y", String(height - 8));
+        tick.setAttribute("text-anchor", "middle");
+        tick.setAttribute("class", "tr5-trend-axis-label");
+        tick.textContent = pt.label;
+        svg.appendChild(tick);
       }
     });
     trendCard.appendChild(svg);

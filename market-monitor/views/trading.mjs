@@ -508,6 +508,7 @@ function tr5OpenOverrideDialog({ row, onSubmitted }) {
   [
     ["SET_CORE", "设为长线底仓减持（释放本金，不冲减波段收益）"],
     ["SET_SWING", "设为短线主动波段（指定买入成交配对）"],
+    ["SET_SHORT_OPEN", "设为做空开仓（按空头持仓跟踪，不计入底仓减持）"],
     ["CLEAR", "恢复系统自动配对规则"],
   ].forEach(([val, text]) => {
     const opt = document.createElement("option");

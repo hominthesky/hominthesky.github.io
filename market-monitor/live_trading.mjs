@@ -1928,7 +1928,7 @@ const PRIVATE_LEDGER_INTENTS = new Set([
   "BROKER_FEE",
   "INTEREST",
 ]);
-const PRIVATE_LEDGER_OVERRIDE_ACTIONS = new Set(["SET_CORE", "SET_SWING", "CLEAR"]);
+const PRIVATE_LEDGER_OVERRIDE_ACTIONS = new Set(["SET_CORE", "SET_SWING", "SET_SHORT_OPEN", "CLEAR"]);
 const PRIVATE_LEDGER_SAFE_ID_RE = /^[A-Za-z0-9._:@|+-](?:[A-Za-z0-9._:@|+ -]{0,158}[A-Za-z0-9._:@|+-])?$/;
 const PRIVATE_LEDGER_SAFE_SYMBOL_RE = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,31}$/;
 
@@ -2243,12 +2243,14 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
   if (cadence === "day") {
     const base = safeRows.slice(-30).map((row) => {
       const complete = row.coverage_status === "COMPLETE";
-      const net = complete ? ledgerFiniteNumber(row.funnel?.net_realized_cash_income_usd) : null;
-      const free = complete ? ledgerFiniteNumber(row.funnel?.free_cash_inflow_usd) : null;
+      const partial = row.coverage_status === "PARTIAL";
+      const allowValues = complete || partial;
+      const net = allowValues ? ledgerFiniteNumber(row.funnel?.net_realized_cash_income_usd) : null;
+      const free = allowValues ? ledgerFiniteNumber(row.funnel?.free_cash_inflow_usd) : null;
       const swing = ledgerFiniteNumber(row.swing?.net_pnl_usd);
       const opt = ledgerFiniteNumber(row.options?.net_pnl_usd);
       const passive = ledgerFiniteNumber(row.passive?.passive_net_usd);
-      const tradingUsd = complete && (swing !== null || opt !== null)
+      const tradingUsd = allowValues && (swing !== null || opt !== null)
         ? (swing ?? 0) + (opt ?? 0)
         : null;
       const dateStr = row.date || row.monitoring_day;
@@ -2257,9 +2259,10 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
         date: dateStr,
         netIncomeUsd: net,
         tradingUsd,
-        passiveUsd: complete ? passive : null,
+        passiveUsd: allowValues ? passive : null,
         freeInflowUsd: free,
         complete,
+        partial: partial && net !== null,
         provisional: false,
       };
     });
@@ -2279,6 +2282,7 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
           passiveUsd: passive,
           freeInflowUsd: free,
           complete: false,
+          partial: false,
           provisional: true,
         });
       }
@@ -2307,6 +2311,8 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
       groups.set(key, {
         key,
         complete: true,
+        hasPartial: false,
+        hasMissing: false,
         netSum: 0,
         tradingSum: 0,
         passiveSum: 0,
@@ -2318,6 +2324,7 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
     }
     const g = groups.get(key);
     const complete = row.coverage_status === "COMPLETE";
+    const partial = row.coverage_status === "PARTIAL";
     const net = ledgerFiniteNumber(row.funnel?.net_realized_cash_income_usd);
     const free = ledgerFiniteNumber(row.funnel?.free_cash_inflow_usd);
     const swing = ledgerFiniteNumber(row.swing?.net_pnl_usd);
@@ -2325,7 +2332,13 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
     const passive = ledgerFiniteNumber(row.passive?.passive_net_usd);
     if (!complete || net === null) {
       g.complete = false;
-    } else {
+    }
+    if (partial) {
+      g.hasPartial = true;
+    } else if (!complete) {
+      g.hasMissing = true;
+    }
+    if ((complete || partial) && net !== null) {
       g.netSum += net;
       g.hasNet = true;
       g.freeSum += free ?? net;
@@ -2345,8 +2358,10 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
     let runningNet = 0;
     let runningFree = 0;
     let broken = false;
+    let sawPartial = false;
     return sliced.map((g) => {
-      if (!g.complete || !g.hasNet || broken) {
+      const usable = g.hasNet && !g.hasMissing && (g.complete || g.hasPartial);
+      if (!usable || broken) {
         broken = true;
         return {
           label: `${g.key.slice(5)}月`,
@@ -2356,9 +2371,11 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
           passiveUsd: g.hasPassive ? g.passiveSum : null,
           freeInflowUsd: null,
           complete: false,
+          partial: false,
           provisional: false,
         };
       }
+      if (!g.complete) sawPartial = true;
       runningNet += g.netSum;
       runningFree += g.freeSum;
       return {
@@ -2368,21 +2385,28 @@ function buildTrendSeriesFromDaily(dailyRows, cadence, liveBucket = null, dayMod
         tradingUsd: g.hasTrading ? g.tradingSum : null,
         passiveUsd: g.hasPassive ? g.passiveSum : null,
         freeInflowUsd: runningFree,
-        complete: true,
+        complete: g.complete && !sawPartial,
+        partial: !g.complete || sawPartial,
         provisional: false,
       };
     });
   }
-  return sliced.map((g) => ({
-    label: cadence === "week" ? g.key.slice(5) : `${g.key.slice(5)}月`,
-    date: g.key,
-    netIncomeUsd: g.complete && g.hasNet ? g.netSum : null,
-    tradingUsd: g.complete && g.hasTrading ? g.tradingSum : null,
-    passiveUsd: g.complete && g.hasPassive ? g.passiveSum : null,
-    freeInflowUsd: g.complete && g.hasNet ? g.freeSum : null,
-    complete: g.complete && g.hasNet,
-    provisional: false,
-  }));
+  return sliced.map((g) => {
+    const usable = g.hasNet && !g.hasMissing && (g.complete || g.hasPartial);
+    const isComplete = g.complete && g.hasNet && !g.hasMissing;
+    const isPartial = !isComplete && usable;
+    return {
+      label: cadence === "week" ? g.key.slice(5) : `${g.key.slice(5)}月`,
+      date: g.key,
+      netIncomeUsd: usable ? g.netSum : null,
+      tradingUsd: usable && g.hasTrading ? g.tradingSum : null,
+      passiveUsd: usable && g.hasPassive ? g.passiveSum : null,
+      freeInflowUsd: usable ? g.freeSum : null,
+      complete: isComplete,
+      partial: isPartial,
+      provisional: false,
+    };
+  });
 }
 
 /**
