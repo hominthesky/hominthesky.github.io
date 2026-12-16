@@ -264,9 +264,11 @@ export function cycleTheme() {
 // @app-block-end b188
 
 // @app-block-start b189
-export function renderDashboard() {
+export function renderAsofLine() {
+  const host = byId("asof-line");
+  if (!monitorData || !host) return;
   const { meta } = monitorData;
-  byId("asof-line").replaceChildren(
+  host.replaceChildren(
     el("span", "", `市场截至 ${meta.market_as_of || "—"} ET`),
     el("span", "", `持仓读取 ${meta.portfolio_retrieved_at || "—"}`),
     el("span", "", meta.session_boundary),
@@ -278,6 +280,10 @@ export function renderDashboard() {
         : "CNY 展示汇率暂不可用",
     ),
   );
+}
+
+export function renderDashboard() {
+  renderAsofLine();
   renderSnapshotStatus();
   byId("personal-tab-alert").textContent = monitorData.personal.alerts.length
     ? `· ${monitorData.personal.alerts.length}`

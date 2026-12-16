@@ -56,6 +56,7 @@ import {
   renderHoldings
 } from "../views/holdings.mjs";
 import {
+  renderAsofLine,
   renderSnapshotStatus
 } from "./session.mjs";
 
@@ -177,6 +178,7 @@ export async function checkLivePayload() {
         return { heartbeatAdvanced: false, financialChanged: false, cancelled: true };
       }
       const outcome = mergeLivePayload(payload);
+      renderAsofLine();
       renderNavigationAlerts();
       renderSnapshotStatus();
       if (outcome.riskAdvanced && unlockKey && holdingsRuntime.state !== "loading") void loadPrivateHoldings();

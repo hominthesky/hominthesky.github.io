@@ -76,8 +76,7 @@ export function renderLiveOnly() {
     return;
   }
   const region = byId("trading-live-region");
-  if (!region) return;
-  region.replaceChildren(renderLiveTrading(monitorData.trading || {}));
+  if (region) region.replaceChildren(renderLiveTrading(monitorData.trading || {}));
   if (activeView === "personal") renderPersonal();
   if (activeView === "strategy") renderStrategy();
 }

@@ -40,6 +40,8 @@
   --muted: #8a99b2;
   --cyan: #38bdf8;
   --cyan-soft: rgba(56, 189, 248, 0.13);
+  --z40-logo-secondary: #606068;
+  --z40-logo-primary: #acacb4;
   --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.55);
 }
 
@@ -66,6 +68,8 @@
   --red-soft: rgba(225, 29, 72, 0.1);
   --green: #059669;
   --green-soft: rgba(5, 150, 105, 0.1);
+  --z40-logo-secondary: #62615b;
+  --z40-logo-primary: #171715;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -16px rgba(15, 23, 42, 0.12);
 }
 
@@ -4213,7 +4217,7 @@ footer {
 .strategy-broker-card .table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; }
 .strategy-broker-head { flex-wrap: wrap; }
 
-.risk-cockpit { margin: 12px 0 20px; }
+.risk-cockpit { margin-block: 12px 20px; }
 .cockpit-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
 .cockpit-grid .metric-card { min-width:0;padding:14px; }
 .cockpit-grid .metric-value { font-size:clamp(18px,2.2vw,28px);overflow-wrap:anywhere; }
@@ -4488,10 +4492,30 @@ td {
 }
 
 .brand-mark {
+  padding: 10px;
   border-radius: 14px;
   border: 1px solid var(--line-strong);
   background: var(--surface-2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.brand-mark.compact {
+  padding: 7px;
+  border-radius: 10px;
+}
+
+.brand-mark .z40-logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.z40-logo-svg .z40-secondary {
+  fill: var(--z40-logo-secondary, #62615b);
+}
+
+.z40-logo-svg .z40-primary {
+  fill: var(--z40-logo-primary, #171715);
 }
 
 #unlock-button {
