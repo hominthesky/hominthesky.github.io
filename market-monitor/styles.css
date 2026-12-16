@@ -3106,8 +3106,8 @@ input {
   --row: #fafbfe;
   --row-hover: #f1f5fa;
   --input: #ffffff;
-  --line: rgba(15, 23, 42, 0.09);
-  --line-strong: rgba(15, 23, 42, 0.17);
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.18);
   --text: #0f172a;
   --text-secondary: #334155;
   --muted: #64748b;
@@ -3362,7 +3362,7 @@ select {
 
 .asof-line {
   gap: 7px 18px;
-  margin-block: 18px 34px;
+  margin-block: 16px 24px;
   padding: 15px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -3391,18 +3391,18 @@ select {
 }
 
 .portfolio-overview {
-  margin-bottom: 48px;
-  overflow: visible;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
+  margin-bottom: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
 }
 
 .portfolio-overview-head {
-  min-height: 54px;
-  padding: 17px 0 14px;
+  min-height: 52px;
+  padding: 15px 24px 13px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 52%, var(--card));
 }
 
 .portfolio-overview-head strong {
@@ -3414,17 +3414,17 @@ select {
 }
 
 .portfolio-overview-metric {
-  gap: 8px;
-  min-height: 154px;
-  padding: 24px 28px 26px;
+  gap: 6px;
+  min-height: 0;
+  padding: 22px 24px 24px;
 }
 
 .portfolio-overview-metric:first-child {
-  padding-left: 0;
+  padding-left: 24px;
 }
 
 .portfolio-overview-metric:last-child {
-  padding-right: 0;
+  padding-right: 24px;
 }
 
 .portfolio-overview-label,
@@ -3439,9 +3439,47 @@ select {
   letter-spacing: -0.045em;
 }
 
+.portfolio-overview-details {
+  gap: 0;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
 .portfolio-overview-detail {
-  grid-template-columns: 52px minmax(82px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 12px;
+  padding: 9px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
   font-size: 12px;
+  line-height: 1.45;
+}
+
+.portfolio-overview-detail:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.portfolio-overview-detail-label {
+  color: var(--text-secondary);
+  font-weight: 550;
+}
+
+.portfolio-overview-detail-value {
+  justify-self: end;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.portfolio-overview-detail-note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .section-card {
@@ -3476,7 +3514,7 @@ select {
 .metric-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 54px;
+  margin-bottom: 36px;
 }
 
 .metric-card,
@@ -3567,7 +3605,7 @@ select {
 
 .universe-grid {
   gap: 14px;
-  margin-bottom: 54px;
+  margin-bottom: 36px;
 }
 
 .universe-card {
@@ -3577,7 +3615,7 @@ select {
 .action-list,
 .strategy-insight-list {
   gap: 12px;
-  padding-top: 20px;
+  padding-top: 0;
 }
 
 .action-card {
@@ -3714,12 +3752,29 @@ tbody tr:hover td {
   }
 }
 
-.strategy-series-toggle[aria-pressed="true"],
 .strategy-cadence[aria-pressed="true"],
 .chart-cadence-button[aria-pressed="true"] {
   color: #fff;
   border-color: var(--cyan);
   background: var(--cyan);
+}
+
+.strategy-series-toggle {
+  background: transparent;
+  opacity: 0.65;
+}
+
+.strategy-series-toggle[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .strategy-series-toggle[aria-pressed="true"] {
+  background: var(--surface-3);
+  box-shadow: none;
 }
 
 footer {
@@ -3755,6 +3810,16 @@ footer {
   font-size: 11px;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.strategy-broker-card th:first-child,
+.strategy-broker-card td:first-child {
+  padding-left: 12px;
+}
+
+.strategy-broker-card th:last-child,
+.strategy-broker-card td:last-child {
+  padding-right: 12px;
 }
 
 .strategy-broker-card th:nth-child(3),
@@ -3874,9 +3939,14 @@ footer {
    matching its pre-cleanup behavior (the retired 940px block also never
    single-columned it). */
 @media (max-width: 1100px) {
-  .portfolio-overview-metric {
-    padding-right: 20px;
-    padding-left: 20px;
+  .portfolio-overview-head {
+    padding: 14px 20px 12px;
+  }
+
+  .portfolio-overview-metric,
+  .portfolio-overview-metric:first-child,
+  .portfolio-overview-metric:last-child {
+    padding: 20px;
   }
 
   .metric-grid,
@@ -4007,6 +4077,14 @@ footer {
   .portfolio-overview-metric:nth-child(odd) {
     border-left: 0;
   }
+
+  .portfolio-overview-metric:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .portfolio-overview-metric:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 720px) {
@@ -4043,13 +4121,14 @@ footer {
   }
 
   .portfolio-overview {
-    margin-bottom: 40px;
+    margin-bottom: 24px;
   }
 
   .portfolio-overview-head {
     align-items: flex-start;
     flex-direction: column;
     gap: 4px;
+    padding: 14px 18px 12px;
   }
 
   .portfolio-overview-metric,
@@ -4057,9 +4136,17 @@ footer {
   .portfolio-overview-metric:last-child {
     grid-column: 1 / -1;
     min-height: 0;
-    padding: 22px 0;
+    padding: 18px;
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+
+  .portfolio-overview-metric:first-child {
+    border-top: 0;
+  }
+
+  .portfolio-overview-detail {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .metric-grid,
@@ -4217,19 +4304,24 @@ footer {
 .strategy-broker-card .table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; }
 .strategy-broker-head { flex-wrap: wrap; }
 
-.risk-cockpit { margin-block: 12px 20px; }
-.cockpit-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
-.cockpit-grid .metric-card { min-width:0;padding:14px; }
-.cockpit-grid .metric-value { font-size:clamp(18px,2.2vw,28px);overflow-wrap:anywhere; }
-@media(max-width:768px) { .cockpit-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; } .cockpit-grid .metric-card { padding:10px; } .cockpit-grid .metric-note { font-size:11px; } }
+.risk-cockpit { margin-block: 0 20px; }
+.cockpit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cockpit-grid .metric-card { min-width: 0; min-height: 0; padding: 18px 20px; }
+.cockpit-grid .metric-label { margin-bottom: 10px; }
+.cockpit-grid .metric-value { margin: 0 0 6px; font-size: clamp(20px, 2.2vw, 26px); overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .cockpit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cockpit-grid .metric-card { padding: 14px 16px; }
+  .cockpit-grid .metric-note { font-size: 11px; }
+}
 
 /* WP-TR5: 4-Layer Trading Review UI, responsive paired ledger container & dialog */
 .tr5-shell { display: flex; flex-direction: column; gap: 16px; }
 .tr5-controls-header, .tr5-hero-card, .tr5-pillar-card, .tr5-trend-card, .tr5-private-ledger-section {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 16px;
+  padding: 18px 20px;
   min-width: 0;
 }
 .tr5-controls-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -4285,7 +4377,7 @@ footer {
   align-items: center;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line));
   background: var(--amber-soft);
   color: var(--text);
   font-size: 13px;
@@ -4313,13 +4405,17 @@ footer {
 .tr5-progress-fill { height: 100%; background: var(--cyan); border-radius: 999px; }
 .tr5-target-inline { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .tr5-target-inline input {
-  width: 96px;
-  padding: 4px 8px;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface-2);
+  border-radius: 8px;
+  background: var(--input);
   color: var(--text);
   font: inherit;
+  font-variant-numeric: tabular-nums;
 }
 .tr5-attribution-section { display: flex; flex-direction: column; gap: 12px; }
 .tr5-pillars-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -4564,12 +4660,81 @@ td {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
-.section-card,
+[data-theme="light"] .currency-option[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 0 0 1px var(--line);
+}
+
+.position-row,
+.holdings-quality,
+.strategy-type-item,
+.strategy-quality-item {
+  background: var(--card);
+}
+
+.strategy-unclassified {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.pressure-track {
+  margin: 12px 0 0;
+}
+
+.universe-card .stat-grid {
+  margin-top: 16px;
+}
+
+.chart-wrap {
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.strategy-trend-svg {
+  padding: 14px 16px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.section-card > .section-note {
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 72%, var(--bg));
+  color: var(--muted);
+}
+
+.section-card > .section-note + .section-note {
+  margin-top: 10px;
+}
+
 .metric-card,
 .universe-card,
 .action-card,
+.position-row,
 .portfolio-overview,
+.holdings-summary-grid,
+.holdings-broker-card,
+.holdings-allocation-card,
+.holdings-table-host,
+.holdings-quality,
+.strategy-summary-grid,
 .strategy-broker-card,
+.strategy-bucket-card,
+.strategy-type-item,
+.strategy-insight,
+.strategy-quality-grid,
+.strategy-trend-svg,
+.chart-wrap,
+.table-wrap,
 .tr5-controls-header,
 .tr5-hero-card,
 .tr5-pillar-card,
@@ -4581,18 +4746,38 @@ td {
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
-[data-theme="light"] .section-card,
 [data-theme="light"] .metric-card,
 [data-theme="light"] .universe-card,
 [data-theme="light"] .action-card,
+[data-theme="light"] .position-row,
 [data-theme="light"] .portfolio-overview,
+[data-theme="light"] .holdings-summary-grid,
+[data-theme="light"] .holdings-broker-card,
+[data-theme="light"] .holdings-allocation-card,
+[data-theme="light"] .holdings-table-host,
+[data-theme="light"] .holdings-quality,
+[data-theme="light"] .strategy-summary-grid,
 [data-theme="light"] .strategy-broker-card,
+[data-theme="light"] .strategy-bucket-card,
+[data-theme="light"] .strategy-type-item,
+[data-theme="light"] .strategy-insight,
+[data-theme="light"] .strategy-quality-grid,
+[data-theme="light"] .strategy-trend-svg,
+[data-theme="light"] .chart-wrap,
+[data-theme="light"] .table-wrap,
 [data-theme="light"] .tr5-controls-header,
 [data-theme="light"] .tr5-hero-card,
 [data-theme="light"] .tr5-pillar-card,
 [data-theme="light"] .tr5-trend-card,
 [data-theme="light"] .tr5-private-ledger-section {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(15, 23, 42, 0.08);
+}
+
+.holdings-table-host .table-wrap,
+.strategy-broker-card .table-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .metric-card:hover,
