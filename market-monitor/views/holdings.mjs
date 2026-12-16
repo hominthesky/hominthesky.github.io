@@ -270,7 +270,7 @@ export function holdingQuantityLabel(row) {
 export function renderHoldings() {
   const root = byId("holdings-content");
   root.replaceChildren();
-  if (holdingsRuntime.state !== "ready" || !holdingsRuntime.data) {
+  if (!holdingsRuntime.data) {
     const message = holdingsRuntime.state === "loading"
       ? "正在通过一次性凭证读取精确持仓…"
       : holdingsRuntime.state === "error"
@@ -281,7 +281,7 @@ export function renderHoldings() {
     if (["error", "idle"].includes(holdingsRuntime.state) && LIVE_CLIENT.holdingsUrl) {
       const retry = el("button", "live-refresh-button", "重新读取");
       retry.type = "button";
-      retry.addEventListener("click", () => { void loadPrivateHoldings(); });
+      retry.addEventListener("click", () => { void loadPrivateHoldings({ force: true }); });
       state.appendChild(retry);
     }
     root.appendChild(state);

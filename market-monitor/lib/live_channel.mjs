@@ -181,7 +181,7 @@ export async function checkLivePayload() {
       renderAsofLine();
       renderNavigationAlerts();
       renderSnapshotStatus();
-      if (outcome.riskAdvanced && unlockKey && holdingsRuntime.state !== "loading") void loadPrivateHoldings();
+      if (outcome.riskAdvanced && unlockKey && holdingsRuntime.state !== "loading") void loadPrivateHoldings({ force: true });
       liveRuntime.transportStatus = "OK";
       liveRuntime.pollState = "idle";
       const completion = resolvePendingManualRefresh(
@@ -256,14 +256,24 @@ export async function deriveRefreshProof(challenge, requestPath) {
 // @app-block-end b095
 
 // @app-block-start b096
-export async function loadPrivateHoldings() {
+const HOLDINGS_SWR_TTL_MS = 60_000;
+
+export async function loadPrivateHoldings({ force = false } = {}) {
   if (!LIVE_CLIENT.challengeUrl || !LIVE_CLIENT.holdingsUrl || !unlockKey
-    || holdingsRuntime.state === "loading") return;
+    || holdingsRuntime.state === "loading" || holdingsRuntime.refreshing) return;
+  const hasExistingData = Boolean(holdingsRuntime.data);
+  if (!force && hasExistingData && (Date.now() - (holdingsRuntime.fetchedAt || 0) < HOLDINGS_SWR_TTL_MS)) {
+    return;
+  }
   const requestGeneration = __set_holdingsRequestGeneration(holdingsRequestGeneration + 1);
-  holdingsRuntime.state = "loading";
-  holdingsRuntime.error = "";
-  renderSnapshotStatus();
-  renderHoldings();
+  if (hasExistingData) {
+    holdingsRuntime.refreshing = true;
+  } else {
+    holdingsRuntime.state = "loading";
+    holdingsRuntime.error = "";
+    renderSnapshotStatus();
+    renderHoldings();
+  }
   try {
     const holdingsPath = new URL(LIVE_CLIENT.holdingsUrl, window.location.href).pathname;
     const challengeUrl = new URL(LIVE_CLIENT.challengeUrl, window.location.href);
@@ -293,12 +303,21 @@ export async function loadPrivateHoldings() {
     if (!response.ok) throw new Error(payload.message || "精确持仓暂不可用。");
     holdingsRuntime.data = sanitizePrivateHoldings(payload);
     holdingsRuntime.state = "ready";
+    holdingsRuntime.error = "";
+    holdingsRuntime.fetchedAt = Date.now();
   } catch (error) {
     if (!unlockKey || requestGeneration !== holdingsRequestGeneration) return;
-    holdingsRuntime.data = null;
-    holdingsRuntime.state = "error";
-    holdingsRuntime.error = error instanceof Error ? error.message : "精确持仓暂不可用。";
+    if (!hasExistingData) {
+      holdingsRuntime.data = null;
+      holdingsRuntime.state = "error";
+      holdingsRuntime.error = error instanceof Error ? error.message : "精确持仓暂不可用。";
+    }
+  } finally {
+    if (requestGeneration === holdingsRequestGeneration) {
+      holdingsRuntime.refreshing = false;
+    }
   }
+  renderSnapshotStatus();
   renderHoldings();
   renderHoldingsSourceAlert();
 }

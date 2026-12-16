@@ -368,6 +368,8 @@ export function clearUnlockedDashboard() {
   holdingsRuntime.state = LIVE_CLIENT.holdingsUrl ? "idle" : "disabled";
   holdingsRuntime.data = null;
   holdingsRuntime.error = "";
+  holdingsRuntime.refreshing = false;
+  holdingsRuntime.fetchedAt = 0;
   if (typeof tradingLedgerRuntime !== "undefined" && tradingLedgerRuntime) {
     tradingLedgerRuntime.state = LIVE_CLIENT.tradingLedgerUrl ? "idle" : "disabled";
     tradingLedgerRuntime.data = null;

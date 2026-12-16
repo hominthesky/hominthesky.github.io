@@ -39,7 +39,7 @@ import {
   updateLastConfirmedPortfolioOverview,
   yearSeriesScope,
   yearCoverageLabel,
-} from "../live_trading.mjs?v=20261216-3";
+} from "../live_trading.mjs?v=20261216-4";
 // @app-block-end b003
 
 // @app-block-start b004
@@ -52,7 +52,7 @@ import {
   holdingStatusPresentation,
   holdingDisplayLabel,
   sanitizePrivateHoldings,
-} from "../holdings_ledger.mjs?v=20260903-1";
+} from "../holdings_ledger.mjs?v=20261216-4";
 // @app-block-end b004
 
 // @app-block-start b005
@@ -191,6 +191,8 @@ const holdingsRuntime = {
   state: LIVE_CLIENT.holdingsUrl ? "idle" : "disabled",
   data: null,
   error: "",
+  refreshing: false,
+  fetchedAt: 0,
 };
 const tradingLedgerRuntime = {
   state: LIVE_CLIENT.tradingLedgerUrl ? "idle" : "disabled",

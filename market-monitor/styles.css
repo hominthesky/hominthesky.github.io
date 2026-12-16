@@ -47,9 +47,9 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f6fa;
+  --bg: #edf1f7;
   --surface: #ffffff;
-  --surface-2: #f1f4f9;
+  --surface-2: #f3f6fa;
   --surface-3: #e6ecf4;
   --card: #ffffff;
   --row: #fafbfe;
@@ -4437,8 +4437,28 @@ footer {
 .tr5-trend-bar.provisional { fill: var(--amber); stroke: var(--text); stroke-dasharray: 3 2; stroke-width: 1; }
 .tr5-trend-bar.partial { opacity: 0.78; stroke: var(--amber); stroke-dasharray: 3 2; stroke-width: 1; }
 .tr5-trend-bar:focus { stroke: var(--cyan); stroke-width: 2; }
-.tr5-trend-axis-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tr5-trend-axis {
+  position: relative;
+  height: 20px;
+  margin-top: 6px;
+}
+.tr5-trend-axis-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .tr5-trend-gap { fill: var(--muted); cursor: pointer; }
+.tr5-ledger-table td.tr5-symbol-cell {
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
 .tr5-ledger-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .tr5-ledger-head h3 { margin: 0; font-size: 15px; }
 .tr5-ledger-subtitle { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
@@ -4690,9 +4710,19 @@ td {
   margin-top: 16px;
 }
 
-.chart-wrap {
+.chart-wrap,
+.trading-chart-wrap {
   margin: 0;
   padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.strategy-hero,
+.holdings-hero {
+  margin-bottom: 18px;
+  padding: 18px 22px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
@@ -4705,12 +4735,13 @@ td {
   background: var(--card);
 }
 
-.section-card > .section-note {
+.section-card > .section-note,
+.empty-state {
   margin: 0;
-  padding: 14px 18px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--card) 72%, var(--bg));
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
   color: var(--muted);
 }
 
@@ -4723,6 +4754,8 @@ td {
 .action-card,
 .position-row,
 .portfolio-overview,
+.strategy-hero,
+.holdings-hero,
 .holdings-summary-grid,
 .holdings-broker-card,
 .holdings-allocation-card,
@@ -4734,9 +4767,13 @@ td {
 .strategy-type-item,
 .strategy-insight,
 .strategy-quality-grid,
+.strategy-unclassified,
 .strategy-trend-svg,
 .chart-wrap,
+.trading-chart-wrap,
 .table-wrap,
+.section-card > .section-note,
+.empty-state,
 .tr5-controls-header,
 .tr5-hero-card,
 .tr5-pillar-card,
@@ -4753,6 +4790,8 @@ td {
 [data-theme="light"] .action-card,
 [data-theme="light"] .position-row,
 [data-theme="light"] .portfolio-overview,
+[data-theme="light"] .strategy-hero,
+[data-theme="light"] .holdings-hero,
 [data-theme="light"] .holdings-summary-grid,
 [data-theme="light"] .holdings-broker-card,
 [data-theme="light"] .holdings-allocation-card,
@@ -4764,9 +4803,13 @@ td {
 [data-theme="light"] .strategy-type-item,
 [data-theme="light"] .strategy-insight,
 [data-theme="light"] .strategy-quality-grid,
+[data-theme="light"] .strategy-unclassified,
 [data-theme="light"] .strategy-trend-svg,
 [data-theme="light"] .chart-wrap,
+[data-theme="light"] .trading-chart-wrap,
 [data-theme="light"] .table-wrap,
+[data-theme="light"] .section-card > .section-note,
+[data-theme="light"] .empty-state,
 [data-theme="light"] .tr5-controls-header,
 [data-theme="light"] .tr5-hero-card,
 [data-theme="light"] .tr5-pillar-card,
@@ -4779,6 +4822,7 @@ td {
 .strategy-broker-card .table-wrap {
   border: 0;
   border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -4790,9 +4834,13 @@ td {
   border-color: var(--line-strong);
 }
 
-.table-wrap {
-  border-radius: 12px;
+.table-wrap,
+.system-periods-table-wrap,
+.holdings-table-host,
+.tr5-ledger-wrap {
+  border-radius: 14px;
   border: 1px solid var(--line);
+  background: var(--card);
 }
 
 thead th {
@@ -4800,6 +4848,10 @@ thead th {
   color: var(--muted);
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+
+tbody td {
+  background: var(--card);
 }
 
 tbody tr {

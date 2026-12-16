@@ -5,6 +5,7 @@ export const HOLDING_STRATEGY_LABELS = Object.freeze({
   高进攻: "高进攻",
   现金流支柱: "现金流支柱",
   防御避险: "防御避险",
+  OTHER: "其他",
   UNCLASSIFIED: "未分类",
   OUTSIDE_LONG_STRATEGIC_SLEEVE: "非长期多头策略范围",
 });
@@ -152,7 +153,7 @@ function sanitizeHolding(row, batchTimestamp) {
   const brokers = new Set(["Futu", "Tiger", "IBKR"]);
   const instruments = new Set(["STOCK", "ETF", "FUND", "BOND", "REIT", "ADR", "OPTION", "CASH", "OTHER"]);
   const statuses = new Set(["OK", "PARTIAL", "STALE", "MISSING", "FAILED"]);
-  const strategyBuckets = new Set(["高进攻", "现金流支柱", "防御避险", "UNCLASSIFIED", "OUTSIDE_LONG_STRATEGIC_SLEEVE"]);
+  const strategyBuckets = new Set(["高进攻", "现金流支柱", "防御避险", "OTHER", "UNCLASSIFIED", "OUTSIDE_LONG_STRATEGIC_SLEEVE"]);
   if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error("持仓行无效。");
   const quantity = nativeNumber(row.quantity);
   const value = nativeNumber(row.market_value_usd);
@@ -172,6 +173,7 @@ function sanitizeHolding(row, batchTimestamp) {
     throw new Error("持仓行身份、方向或批次无效。");
   }
   const expectedExclusionReason = {
+    OTHER: "OTHER_SLEEVE",
     UNCLASSIFIED: "UNCLASSIFIED_TICKER",
     OUTSIDE_LONG_STRATEGIC_SLEEVE: "OUTSIDE_LONG_STRATEGIC_SLEEVE",
   }[row.strategy_bucket] || null;

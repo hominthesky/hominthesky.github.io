@@ -317,11 +317,13 @@ export function renderStrategyAllocation(data) {
     details.appendChild(el("summary", "", `另有 ${allocation.unclassified.length} 个未分类或非长期多头标的；展开查看为何不进入三桶分母。`));
     const list = el("ul", "strategy-unclassified-list");
     (allocation.unclassified || []).forEach((row) => {
-      const reason = row.reason_code === "UNCLASSIFIED_TICKER"
-        ? "正向长期持仓尚未映射策略桶"
-        : Number(row.shares) < 0
-          ? "空头腿，不属于长期多头策略分母"
-          : "期权或其它非长期多头腿，不属于三桶分母";
+      const reason = row.reason_code === "OTHER_SLEEVE"
+        ? "归类为「其他」，不计入三桶长期战略分母"
+        : row.reason_code === "UNCLASSIFIED_TICKER"
+          ? "正向长期持仓尚未映射策略桶"
+          : Number(row.shares) < 0
+            ? "空头腿，不属于长期多头策略分母"
+            : "期权或其它非长期多头腿，不属于三桶分母";
       list.appendChild(el("li", "", `${row.ticker} · ${reason}`));
     });
     details.appendChild(list); wrapper.appendChild(details);
