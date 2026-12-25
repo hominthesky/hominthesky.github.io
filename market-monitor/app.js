@@ -505,7 +505,7 @@ byId("unlock-form").addEventListener("submit", async (event) => {
   }
 });
 
-document.querySelectorAll(".drawer-item").forEach((button) => {
+document.querySelectorAll(".drawer-item[data-view]").forEach((button) => {
   button.addEventListener("click", () => switchView(button.dataset.view));
 });
 
